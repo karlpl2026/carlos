@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AURA - Calidad del Aire</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-800">
+  <!-- Header -->
+  <header class="bg-green-600 text-white p-4 text-center font-bold text-xl">
+    🌍 AURA - Calidad del Aire
+  </header>
+
+  <!-- Dashboard -->
+  <main class="p-4 space-y-4">
+    <div class="grid grid-cols-2 gap-4">
+      <div class="bg-white rounded-2xl shadow p-4 text-center">
+        <p class="text-sm">Temperatura</p>
+        <p class="text-2xl font-bold" id="temp">-- °C</p>
+      </div>
+      <div class="bg-white rounded-2xl shadow p-4 text-center">
+        <p class="text-sm">Humedad</p>
+        <p class="text-2xl font-bold" id="hum">-- %</p>
+      </div>
+      <div class="bg-white rounded-2xl shadow p-4 text-center">
+        <p class="text-sm">PM2.5</p>
+        <p class="text-2xl font-bold" id="pm25">-- µg/m³</p>
+      </div>
+      <div class="bg-white rounded-2xl shadow p-4 text-center">
+        <p class="text-sm">Gases (MQ135)</p>
+        <p class="text-2xl font-bold" id="gas">-- ppm</p>
+      </div>
+    </div>
+
+    <!-- Estado global -->
+    <div class="bg-white rounded-2xl shadow p-6 text-center">
+      <p class="text-lg font-semibold">Estado del Aire</p>
+      <p id="status" class="text-2xl font-bold text-green-600">--</p>
+    </div>
+
+    <!-- Gráfica -->
+    <div class="bg-white rounded-2xl shadow p-4">
+      <canvas id="chart"></canvas>
+    </div>
+
+    <!-- Alertas -->
+    <div class="bg-white rounded-2xl shadow p-4">
+      <p class="text-lg font-semibold mb-2">⚠️ Alertas</p>
+      <ul id="alerts" class="list-disc pl-5 text-sm text-red-600">
+        <li>Sin alertas</li>
+      </ul>
+    </div>
+  </main>
+
+  <script>
+    // Simulación de datos del ESP32
+    function getSensorData() {
+      return {
+        temp: (20 + Math.random() * 5).toFixed(1),
+        hum: (40 + Math.random() * 20).toFixed(0),
+        pm25: (10 + Math.random() * 50).toFixed(0),
+        gas: (100 + Math.random() * 200).toFixed(0)
+      };
+    }
+
+    // Inicializar gráfico
+    const ctx = document.getElementById('chart').getContext('2d');
+    const chart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: [],
+        datasets: [{
+          label: 'PM2.5',
+          borderColor: 'rgb(75, 192, 192)',
+          data: [],
+          fill: false,
+        }]
+      },
+      options: {
+        responsive: true,
+        scales: { y: { beginAtZero: true } }
+      }
+    });
+
+    // Actualizar UI
+    function updateUI() {
+      const data = getSensorData();
+      document.getElementById('temp').textContent = data.temp + ' °C';
+      document.getElementById('hum').textContent = data.hum + ' %';
+      document.getElementById('pm25').textContent = data.pm25 + ' µg/m³';
+      document.getElementById('gas').textContent = data.gas + ' ppm';
+
+      let status = 'Bueno';
+      let statusColor = 'text-green-600';
+      let alerts = [];
+
+      if (data.pm25 > 50 || data.gas > 250) {
+        status = 'Peligroso';
+        statusColor = 'text-red-600';
+        alerts.push('Evite actividad física al aire libre');
+      } else if (data.pm25 > 25) {
+        status = 'Moderado';
+        statusColor = 'text-yellow-600';
+        alerts.push('Personas sensibles deben evitar esfuerzos prolongados');
+      }
+
+      const statusEl = document.getElementById('status');
+      statusEl.textContent = status;
+      statusEl.className = 'text-2xl font-bold ' + statusColor;
+
+      const alertsEl = document.getElementById('alerts');
+      alertsEl.innerHTML = alerts.length > 0 ? alerts.map(a => `<li>${a}</li>`).join('') : '<li>Sin alertas</li>';
+
+      // Actualizar gráfico
+      if (chart.data.labels.length > 10) {
+        chart.data.labels.shift();
+        chart.data.datasets[0].data.shift();
+      }
+      chart.data.labels.push(new Date().toLocaleTimeString());
+      chart.data.datasets[0].data.push(data.pm25);
+      chart.update();
+    }
+
+    setInterval(updateUI, 3000);
+  </script>
+</body>
+</html>

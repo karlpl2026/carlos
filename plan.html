@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Ubicación GPS Estudiante</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background-color: #f8f9fa;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background-color: #dc3545;
+      color: white;
+      padding: 15px;
+      font-size: 22px;
+      font-weight: bold;
+    }
+    .mapa {
+      position: relative;
+      display: inline-block;
+      margin-top: 20px;
+    }
+    .mapa img {
+      width: 850px; /* ajusta el tamaño del plano */
+      border: 2px solid #333;
+      border-radius: 10px;
+    }
+    .gps-icon {
+      position: absolute;
+      top: 200px;   /* Ajusta posición vertical */
+      left: 300px;  /* Ajusta posición horizontal */
+      font-size: 40px;
+      color: red;
+    }
+  </style>
+  <!-- Cargar íconos de Font Awesome -->
+  <script src="https://kit.fontawesome.com/yourcode.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <header>
+    🚨 Alumno en riesgo: esta es su ubicación GPS dentro del colegio 🚨 <P></P>
+    BIBLIOTECA
+  </header>
+
+  <div class="mapa">
+    <!-- Aquí va tu plano -->
+    <img src="mapa1.jpg" alt="Plano del colegio">
+    
+    <!-- Icono GPS -->
+    <div class="gps-icon">
+      <i class="fas fa-map-marker-alt"></i>
+    </div>
+  </div>
+</body>
+</html>

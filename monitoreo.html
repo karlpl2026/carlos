@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SYNAUTIS - Monitor de Estrés y Ansiedad</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+body { font-family: 'Poppins', sans-serif; background: linear-gradient(to bottom right, #e0f2fe, #ffffff);}
+.card { background-color: #fff; border-radius:1.5rem; box-shadow:0 10px 15px -3px rgba(0,0,0,0.1),0 4px 6px -2px rgba(0,0,0,0.05);}
+.card:hover{transform: translateY(-5px);}
+.header-bg{background: linear-gradient(to right,#9333ea,#6d28d9);}
+.chart-container{position:relative;height:300px;width:100%;}
+@media (min-width: 640px){.chart-container{height:400px;}}
+#enableSound{position:fixed;top:10px;right:10px;z-index:9999;}
+</style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+<!-- Botón para activar alertas sonoras -->
+<button id="enableSound" class="p-2 bg-purple-600 text-white rounded shadow-lg">Activar alertas sonoras 🔊</button>
+
+<!-- Sonido de alerta -->
+<audio id="alertSound" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" preload="auto"></audio>
+
+<header class="header-bg text-white p-4 text-center font-bold text-2xl shadow-lg sticky top-0 z-10 flex items-center justify-center">
+<img src="https://img.icons8.com/fluency/48/heart-with-pulse.png" alt="SYNAUTIS Logo" class="h-8 w-8 mr-3">
+<span>SYNAUTIS <span class="font-normal text-xl block sm:inline">Monitor de Estrés y Ansiedad</span></span>
+</header>
+
+<main class="p-4 sm:p-6 lg:p-8 space-y-6">
+<div class="card p-6 text-center animate-fade-in">
+<p class="text-xl font-semibold text-gray-700">Estado Actual</p>
+<div class="flex items-center justify-center mt-3 mb-2">
+<span id="icon" class="text-5xl mr-3 animate-pulse">😊</span>
+<p id="status" class="text-4xl font-extrabold text-green-500">Relajado</p>
+</div>
+<p id="recomendacion" class="mt-3 text-lg text-gray-600 leading-relaxed">Mantén una respiración calmada.</p>
+<p class="mt-4 text-sm text-gray-500">Última actualización: <span id="fecha" class="font-medium">--</span></p>
+</div>
+
+<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 animate-fade-in-up">
+<div class="card p-5 text-center flex flex-col items-center justify-center">
+<p class="text-sm text-gray-500">Ritmo Cardíaco</p>
+<p id="bpm" class="text-4xl font-extrabold text-red-600 mt-1">-- <span class="text-2xl">BPM</span></p>
+</div>
+<div class="card p-5 text-center flex flex-col items-center justify-center">
+<p class="text-sm text-gray-500">Sudoración</p>
+<p id="gsr" class="text-4xl font-extrabold text-blue-600 mt-1">-- <span class="text-2xl">µS</span></p>
+</div>
+<div class="card p-5 text-center flex flex-col items-center justify-center">
+<p class="text-sm text-gray-500">Respiración</p>
+<p id="resp" class="text-4xl font-extrabold text-teal-600 mt-1">-- <span class="text-2xl">rpm</span></p>
+</div>
+<div class="card p-5 text-center flex flex-col items-center justify-center bg-purple-50">
+<p class="text-sm text-gray-500">Nivel General</p>
+<p class="text-4xl font-extrabold text-gray-700 mt-1">SYNAUTIS</p>
+<p class="text-xs text-gray-400">Tu bienestar, monitoreado.</p>
+</div>
+</section>
+
+<div class="card p-4 sm:p-6 animate-fade-in-up delay-100">
+<h2 class="text-xl font-semibold text-gray-700 mb-4">Tendencias Recientes</h2>
+<div class="chart-container">
+<canvas id="chart"></canvas>
+</div>
+</div>
+</main>
+
+<footer class="text-center p-4 text-gray-500 text-sm mt-8">&copy; 2025 SYNAUTIS. Todos los derechos reservados.</footer>
+
+<script>
+let chart;
+let lastState = "Relajado";
+let alertAudio = document.getElementById('alertSound');
+let soundEnabled = false;
+
+// Activar audio al hacer click
+document.getElementById('enableSound').addEventListener('click', () => {
+    alertAudio.play().then(() => {
+        alertAudio.pause();
+        alertAudio.currentTime = 0;
+        soundEnabled = true;
+        document.getElementById('enableSound').style.display = 'none';
+        console.log("Alertas sonoras activadas");
+    }).catch(err => console.log("Error al activar audio:", err));
+});
+
+// Generar datos aleatorios simulados
+function generateData() {
+    const bpm = Math.floor(Math.random() * (120 - 60 + 1)) + 60;   // 60-120
+    const gsr = Math.floor(Math.random() * (30 - 5 + 1)) + 5;     // 5-30 µS
+    const resp = Math.floor(Math.random() * (30 - 12 + 1)) + 12;  // 12-30 rpm
+    const now = new Date();
+
+    let status = "Relajado";
+    let statusColor = "text-green-500";
+    let icon = "😊";
+    let recomendacion = "Mantén una respiración calmada.";
+
+    if (bpm > 90 || gsr > 15 || resp > 20) {
+        status = "Estrés Moderado";
+        statusColor = "text-yellow-500";
+        icon = "😟";
+        recomendacion = "Tómate un descanso, respira profundo.";
+    }
+    if (bpm > 110 || gsr > 25 || resp > 25) {
+        status = "Estrés Crítico";
+        statusColor = "text-red-600";
+        icon = "⚠️";
+        recomendacion = "Alerta: busca un lugar tranquilo y relájate.";
+    }
+
+    return { bpm, gsr, resp, status, statusColor, icon, recomendacion, fecha: now.toLocaleString() };
+}
+
+let history = {
+    labels: [],
+    bpmData: [],
+    gsrData: [],
+    respData: []
+};
+
+function updateData() {
+    const data = generateData();
+
+    // Estado general
+    document.getElementById('icon').textContent = data.icon;
+    document.getElementById('status').textContent = data.status;
+    document.getElementById('status').className = 'text-4xl font-extrabold ' + data.statusColor;
+    document.getElementById('recomendacion').textContent = data.recomendacion;
+    document.getElementById('fecha').textContent = data.fecha;
+
+    // Sensores
+    document.getElementById('bpm').innerHTML = `${data.bpm} <span class="text-2xl">BPM</span>`;
+    document.getElementById('gsr').innerHTML = `${data.gsr} <span class="text-2xl">µS</span>`;
+    document.getElementById('resp').innerHTML = `${data.resp} <span class="text-2xl">rpm</span>`;
+
+    // Alertar sonido si pasa a crítico
+    if (soundEnabled && data.status === "Estrés Crítico" && lastState !== "Estrés Crítico") {
+        alertAudio.play();
+    }
+    lastState = data.status;
+
+    // Guardar en historial
+    const nowLabel = new Date().toLocaleTimeString();
+    if (history.labels.length > 10) {
+        history.labels.shift();
+        history.bpmData.shift();
+        history.gsrData.shift();
+        history.respData.shift();
+    }
+    history.labels.push(nowLabel);
+    history.bpmData.push(data.bpm);
+    history.gsrData.push(data.gsr);
+    history.respData.push(data.resp);
+
+    // Actualizar gráfico
+    if (!chart) {
+        const ctx = document.getElementById('chart').getContext('2d');
+        chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: history.labels,
+                datasets: [
+                    {label: 'Ritmo Cardíaco (BPM)', data: history.bpmData, borderColor: 'rgb(239,68,68)', backgroundColor: 'rgba(239,68,68,0.1)', tension:0.4, fill:true},
+                    {label: 'Sudoración (µS)', data: history.gsrData, borderColor: 'rgb(59,130,246)', backgroundColor: 'rgba(59,130,246,0.1)', tension:0.4, fill:true},
+                    {label: 'Respiración (rpm)', data: history.respData, borderColor: 'rgb(20,184,166)', backgroundColor: 'rgba(20,184,166,0.1)', tension:0.4, fill:true},
+                ]
+            },
+            options: {responsive:true, maintainAspectRatio:false}
+        });
+    } else {
+        chart.data.labels = history.labels;
+        chart.data.datasets[0].data = history.bpmData;
+        chart.data.datasets[1].data = history.gsrData;
+        chart.data.datasets[2].data = history.respData;
+        chart.update();
+    }
+}
+
+// Actualizar cada 2 segundos
+setInterval(updateData, 2000);
+updateData();
+</script>
+</body>
+</html>

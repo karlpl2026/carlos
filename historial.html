@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SynaUtis - Historial del Paciente</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+body { font-family: 'Poppins', sans-serif; background: linear-gradient(to bottom right, #f0fdf4, #ffffff);}
+.card { background-color: #fff; border-radius:1.5rem; box-shadow:0 10px 15px -3px rgba(0,0,0,0.1),0 4px 6px -2px rgba(0,0,0,0.05);}
+.card:hover{transform: translateY(-5px);}
+.header-bg{background: linear-gradient(to right,#2563eb,#1e3a8a);}
+.chart-container{position:relative;height:350px;width:100%;}
+</style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+<header class="header-bg text-white p-4 text-center font-bold text-2xl shadow-lg sticky top-0 z-10 flex items-center justify-center">
+
+<span>Synautis <span class="font-normal text-xl block sm:inline">Historial del Paciente</span></span>
+</header>
+
+<main class="p-4 sm:p-6 lg:p-8 space-y-6">
+
+<!-- Info paciente -->
+<div class="card p-6 text-center">
+  <p class="text-xl font-semibold text-gray-700">Paciente: Victor Jorquera Andrade</p>
+  <p class="text-gray-500 text-sm">ID: #SN-10245 | Edad: 14 años</p>
+  <p class="mt-2 text-gray-600">Última actualización: <span id="fecha" class="font-medium">--</span></p>
+</div>
+
+<!-- Historial de eventos -->
+<div class="card p-6">
+  <h2 class="text-xl font-semibold text-gray-700 mb-4">Historial de Eventos Críticos</h2>
+  <div class="overflow-x-auto">
+    <table class="w-full border border-gray-200 text-sm text-left">
+      <thead class="bg-gray-100 text-gray-600 uppercase text-xs">
+        <tr>
+          <th class="px-4 py-2">Fecha</th>
+          <th class="px-4 py-2">Evento</th>
+          <th class="px-4 py-2">Valor</th>
+          <th class="px-4 py-2">Nivel</th>
+        </tr>
+      </thead>
+      <tbody id="eventTable" class="text-gray-700"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Tendencias -->
+<div class="card p-6">
+  <h2 class="text-xl font-semibold text-gray-700 mb-4">Tendencias de Parámetros</h2>
+  <div class="chart-container">
+    <canvas id="chart"></canvas>
+  </div>
+</div>
+
+</main>
+
+<footer class="text-center p-4 text-gray-500 text-sm mt-8">&copy; 2025 SynaUtis. Todos los derechos reservados.</footer>
+
+<script>
+let chart;
+
+// Datos simulados de eventos
+const eventos = [
+  {fecha:"2025-09-28 09:15", evento:"Ritmo cardiaco alto", valor:"132 bpm", nivel:"Crítico"},
+  {fecha:"2025-09-28 09:45", evento:"Sudoración excesiva", valor:"78%", nivel:"Alerta"},
+  {fecha:"2025-09-28 10:10", evento:"Respiración acelerada", valor:"28 rpm", nivel:"Crítico"},
+  {fecha:"2025-09-28 10:30", evento:"Estrés elevado", valor:"92%", nivel:"Alerta"},
+  {fecha:"2025-09-28 11:00", evento:"Ansiedad detectada", valor:"85%", nivel:"Crítico"},
+];
+
+// Insertar tabla
+const tabla = document.getElementById("eventTable");
+eventos.forEach(e => {
+  const row = document.createElement("tr");
+  row.innerHTML = `
+    <td class="border px-4 py-2">${e.fecha}</td>
+    <td class="border px-4 py-2">${e.evento}</td>
+    <td class="border px-4 py-2">${e.valor}</td>
+    <td class="border px-4 py-2 font-bold ${e.nivel==="Crítico" ? "text-red-600" : "text-yellow-600"}">${e.nivel}</td>
+  `;
+  tabla.appendChild(row);
+});
+
+// Tendencias simuladas
+const labels = ["09:00","09:30","10:00","10:30","11:00","11:30"];
+const hrData = [90, 110, 132, 118, 125, 100]; // Ritmo cardiaco
+const stressData = [40, 55, 70, 92, 85, 60]; // Estrés
+const respData = [18, 22, 28, 24, 26, 20]; // Respiración
+
+const ctx = document.getElementById("chart").getContext("2d");
+chart = new Chart(ctx, {
+  type: "line",
+  data: {
+    labels: labels,
+    datasets: [
+      {label:"Ritmo cardiaco (bpm)", data: hrData, borderColor:"rgb(220,38,38)", backgroundColor:"rgba(220,38,38,0.1)", tension:0.4, fill:true},
+      {label:"Estrés (%)", data: stressData, borderColor:"rgb(202,138,4)", backgroundColor:"rgba(202,138,4,0.1)", tension:0.4, fill:true},
+      {label:"Respiración (rpm)", data: respData, borderColor:"rgb(37,99,235)", backgroundColor:"rgba(37,99,235,0.1)", tension:0.4, fill:true},
+    ]
+  },
+  options: {responsive:true, maintainAspectRatio:false}
+});
+
+// Fecha actual
+document.getElementById("fecha").textContent = new Date().toLocaleString();
+</script>
+</body>
+</html>
